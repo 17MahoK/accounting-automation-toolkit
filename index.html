@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial balance check</title>
+<style>
+body{background:#f1f5f4;color:#163338;font:17px/1.5 system-ui;margin:6vh auto;padding:0 5%;max-width:790px}
+small{font-weight:700;letter-spacing:2px;color:#11665e}h1{letter-spacing:-1.5px;margin:.3em 0}
+textarea,output{display:block;width:100%;box-sizing:border-box;background:white;border:1px solid #acbfbc;border-radius:10px;padding:18px;font:16px/1.7 monospace;white-space:pre;overflow:auto;tab-size:16}
+button{background:#09685c;color:white;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;font:bold 16px system-ui;margin:14px 4px 14px 0}
+button+button{background:#dae8e6;color:#184043}output{white-space:pre-wrap;border-left:5px solid #127267}output.warn{border-left-color:#be5317}footer{margin-top:24px;font-size:14px}
+</style>
+<small>ACCOUNTING AUTOMATION TOOLKIT &nbsp; / &nbsp; 01</small>
+<h1>Trial balance check</h1>
+<p>Paste three columns from Excel without headings or totals. Use one currency, a decimal point and no thousands separators. Leave the unused side blank or enter 0.</p>
+<label for="rows"><b>Account · Debit · Credit</b></label>
+<textarea id="rows" rows="7" spellcheck="false"></textarea>
+<button id="check">Check balance</button><button id="example">Load example</button><button id="clear">Clear</button>
+<output aria-live="polite"></output>
+<footer>Local processing only. Equal totals cannot detect omitted transactions or incorrect account classifications.</footer>
+<script src="balance.js"></script>
+<script>
+const rows=document.querySelector('textarea'), out=document.querySelector('output');
+function reset(){out.textContent='Ready to check';out.className=''}
+function example(){rows.value='1000 Cash\t1200.00\t0\n5000 Rent\t300.00\t0\n3000 Capital\t0\t1500.00';reset()}
+rows.oninput=reset;
+document.querySelector('#example').onclick=example;
+document.querySelector('#clear').onclick=()=>{rows.value='';reset();rows.focus()};
+document.querySelector('#check').onclick=()=>{
+ try{
+ const {debit,credit,count}=balance(rows.value), diff=debit-credit;
+ out.className=diff?'warn':'';
+ out.textContent=(diff?'Out of balance':'Balanced')+'  ·  '+count+' rows\nDebits   '+money(debit)+'\nCredits  '+money(credit)+'\nGap      '+money(diff<0n?-diff:diff)+(diff>0n?' (debits higher)':diff<0n?' (credits higher)':'');
+ }catch(e){out.className='warn';out.textContent=e.message}
+};
+example();
+</script></html>
